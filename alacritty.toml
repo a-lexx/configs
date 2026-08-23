@@ -81,6 +81,123 @@ action = "SpawnNewInstance"
 key = "T"
 mods = "Control|Shift"
 
+# Дубли биндингов для кириллических раскладок (Ukrainian-PC / RussianWin).
+# Alacritty сопоставляет биндинг с символом, который выдаёт раскладка, поэтому
+# на ЙЦУКЕН физическая V даёт "м" и дефолтный key = "V" не срабатывает.
+[[keyboard.bindings]]
+action = "Paste"
+key = "м"
+mods = "Command"
+
+[[keyboard.bindings]]
+action = "Copy"
+key = "с"
+mods = "Command"
+
+[[keyboard.bindings]]
+key = "т"
+mods = "Command"
+command = { program = "open", args = ["-n", "/Applications/Alacritty.app"] }
+
+[[keyboard.bindings]]
+action = "SpawnNewInstance"
+key = "е"
+mods = "Control|Shift"
+
+[[keyboard.bindings]]
+action = "SpawnNewInstance"
+key = "Е"
+mods = "Control|Shift"
+
+# Q -> й, W -> ц : Quit
+[[keyboard.bindings]]
+action = "Quit"
+key = "й"
+mods = "Command"
+
+[[keyboard.bindings]]
+action = "Quit"
+key = "ц"
+mods = "Command"
+
+# H -> р : Hide / HideOtherApplications
+[[keyboard.bindings]]
+action = "Hide"
+key = "р"
+mods = "Command"
+
+[[keyboard.bindings]]
+action = "HideOtherApplications"
+key = "р"
+mods = "Command|Alt"
+
+# M -> ь : Minimize
+[[keyboard.bindings]]
+action = "Minimize"
+key = "ь"
+mods = "Command"
+
+# F -> а : ToggleFullscreen / SearchForward
+[[keyboard.bindings]]
+action = "ToggleFullscreen"
+key = "а"
+mods = "Command|Control"
+
+[[keyboard.bindings]]
+action = "SearchForward"
+key = "а"
+mode = "~Search"
+mods = "Command"
+
+# B -> и : SearchBackward
+[[keyboard.bindings]]
+action = "SearchBackward"
+key = "и"
+mode = "~Search"
+mods = "Command"
+
+# K -> л : очистка экрана + истории
+[[keyboard.bindings]]
+chars = "\u000C"
+key = "л"
+mode = "~Vi|~Search"
+mods = "Command"
+
+[[keyboard.bindings]]
+action = "ClearHistory"
+key = "л"
+mode = "~Vi|~Search"
+mods = "Command"
+
+# C -> с : в Vi-режиме дефолт снимает выделение, а не копирует
+[[keyboard.bindings]]
+action = "ClearSelection"
+key = "с"
+mode = "Vi|~Search"
+mods = "Command"
+
+# T -> е : дефолтная новая вкладка (Ctrl+Shift+е у тебя уже переопределён выше)
+[[keyboard.bindings]]
+action = "CreateNewTab"
+key = "е"
+mods = "Command"
+
+# ] -> Ъ (RussianWin) / Ї (Ukrainian-PC), [ -> Х : переключение вкладок
+[[keyboard.bindings]]
+action = "SelectNextTab"
+key = "Ъ"
+mods = "Command|Shift"
+
+[[keyboard.bindings]]
+action = "SelectNextTab"
+key = "Ї"
+mods = "Command|Shift"
+
+[[keyboard.bindings]]
+action = "SelectPreviousTab"
+key = "Х"
+mods = "Command|Shift"
+
 [[mouse.bindings]]
 action = "PasteSelection"
 mouse = "Middle"

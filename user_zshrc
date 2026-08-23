@@ -16,7 +16,7 @@ export ZSH="${HOME}/.oh-my-zsh"
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
 #ZSH_THEME="robbyrussell"
-ZSH_THEME="powerlevel10k/powerlevel10k"
+ZSH_THEME="powerlevel10k/powerlevel10k" # set by `omz`
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -89,9 +89,16 @@ plugins=(
     zsh-autosuggestions
 )
 
+# MAKE_COMPLETION
+fpath=(~/.config/zsh/completions $fpath)
+
 source $ZSH/oh-my-zsh.sh
 
 # User configuration
+autoload -Uz _sharks_make _sharks_make_hash make-comp-refresh
+compdef _sharks_make make gmake
+zstyle ':completion:*:*:make:*' group-name ''
+zstyle ':completion:*:*:make:*:descriptions' format '-- %d --'
 
 #zstyle :omz:plugins:ssh-agent identities ${HOME}/.ssh/{fulcrum,google_compute_engine,git}
 ZSH_TMUX_AUTOSTART=true
@@ -127,6 +134,8 @@ alias sshr='ssh -l root'
 export ANSIBLE_INVENTORY=~/hosts
 export ANSIBLE_NOCOWS=1
 export ANSIBLE_CONFIG=~/.ansible.cfg
+export DEPLOY_KEY=$(cat ~/.ssh/id_ecdsa)
+export ANSIBLE_REQUIREMENTS=requirements.yml
 
 # Tmux
 if [[ ! $(tmux list-sessions) ]]; then
@@ -151,3 +160,6 @@ autoload -U +X bashcompinit && bashcompinit
 complete -o nospace -C /opt/homebrew/bin/terraform terraform
 export PATH="/opt/homebrew/opt/node@22/bin:$PATH"
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"
+export LDFLAGS="-L/opt/homebrew/opt/postgresql@17/lib"
+export CPPFLAGS="-I/opt/homebrew/opt/postgresql@17/include"

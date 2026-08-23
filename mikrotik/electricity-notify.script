@@ -1,0 +1,77 @@
+:local tgToken "<TG_TOKEN>";
+:local tgChatId "-5141623782";
+:local pingHost "172.18.2.22";
+:local schedName "watch_peer";
+
+:local sid [/system scheduler find name=$schedName];
+:local c [/system scheduler get $sid comment];
+
+:local nowTime [/system clock get time];
+
+# current state from ping
+:local received [/ping $pingHost count=3];
+:local cur "down";
+:if ($received > 0) do={ :set cur "up"; }
+
+# parse prev state from comment: "state=up;ts=12:34:56;"
+:local prev "";
+:local pState [:find $c "state="];
+:if ($pState != nil) do={
+  :local from ($pState + 6);
+  :local to [:find $c ";" $from];
+  :if ($to = nil) do={ :set to [:len $c]; }
+  :set prev [:pick $c $from $to];
+}
+
+# parse prev ts
+:local prevTs "";
+:local pTs [:find $c "ts="];
+:if ($pTs != nil) do={
+  :local from ($pTs + 3);
+  :local to [:find $c ";" $from];
+  :if ($to = nil) do={ :set to [:len $c]; }
+  :set prevTs [:pick $c $from $to];
+}
+
+# if no change -> do nothing
+:if ($cur = $prev) do={ :return; }
+
+# helper: convert HH:MM:SS -> seconds (inline)
+:local nowH [:tonum [:pick $nowTime 0 2]];
+:local nowM [:tonum [:pick $nowTime 3 5]];
+:local nowS [:tonum [:pick $nowTime 6 8]];
+:local nowSec ($nowH*3600 + $nowM*60 + $nowS);
+
+:local prevSec 0;
+:if ($prevTs != "") do={
+  :local ph [:tonum [:pick $prevTs 0 2]];
+  :local pm [:tonum [:pick $prevTs 3 5]];
+  :local ps [:tonum [:pick $prevTs 6 8]];
+  :set prevSec ($ph*3600 + $pm*60 + $ps);
+}
+
+:local durSec ($nowSec - $prevSec);
+:if ($durSec < 0) do={ :set durSec ($durSec + 86400); }
+
+:local dh ($durSec / 3600);
+:local dm (($durSec % 3600) / 60);
+:local ds ($durSec % 60);
+
+:local dur ($dh."h ".$dm."m ".$ds."s");
+
+:local msg "";
+:if ($cur = "down") do={
+  :set msg "Ковалин: електрику вимкнуто";
+  :if ($prev = "up" && $prevTs != "") do={ :set msg ($msg." (було зі світлом: ".$dur.")"); }
+}
+:if ($cur = "up") do={
+  :set msg "Ковалин: електрику відновлено";
+  :if ($prev = "down" && $prevTs != "") do={ :set msg ($msg." (без світла: ".$dur.")"); }
+}
+
+# persist new state + timestamp in scheduler comment
+/system scheduler set $sid comment=("state=".$cur.";ts=".$nowTime.";");
+
+# send telegram (silent)
+ /tool fetch url=("https://api.telegram.org/bot".$tgToken."/sendMessage") mode=https keep-result=no \
+   http-method=post http-data=("chat_id=".$tgChatId."&disable_notification=true&text=".$msg);
