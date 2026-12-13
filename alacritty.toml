@@ -203,9 +203,12 @@ action = "PasteSelection"
 mouse = "Middle"
 
 [window]
-decorations = "full"
-opacity = 0.8
-# dynamic_padding = true
+decorations = "Full"
+blur = true
+opacity = 0.7
+# startup_mode = "SimpleFullscreen"
+startup_mode = "Fullscreen"
+dynamic_padding = true
 
 [window.dimensions]
 columns = 150
@@ -214,3 +217,6 @@ lines = 50
 [window.padding]
 x = 5
 y = 10
+
+[debug]
+log_level = "Error"
